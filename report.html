@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC-90037 全球首发研究报告 · Floquet 拓扑缠绕数采样阈值</title>
+<style>
+  :root {
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --ink: #1a232c;
+    --muted: #526273;
+    --accent: #0f4c75;
+    --accent2: #1d6fa5;
+    --danger: #c0392b;
+    --ok: #1b7a46;
+    --border: #dce4ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0b2d48 0%, #154d75 60%, #1d6fa5 100%);
+    color: #fff;
+    padding: 36px 20px 30px;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 18px; }
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; }
+  .hero p { margin: 0; opacity: 0.92; font-size: 14.5px; }
+  .grid-kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: -18px auto 22px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(15, 45, 72, 0.06);
+  }
+  .kpi .lbl { font-size: 12px; color: var(--muted); }
+  .kpi .val { font-size: 22px; font-weight: 700; color: var(--accent); margin: 3px 0; }
+  .kpi .sub { font-size: 12px; color: var(--muted); }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 45, 72, 0.04);
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    color: var(--accent);
+    border-left: 4px solid var(--accent2);
+    padding-left: 10px;
+  }
+  .thm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+  }
+  .thm-box {
+    background: #f9fbfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 15px;
+  }
+  .thm-box h3 { margin: 0 0 6px; font-size: 15px; color: var(--accent); }
+  .thm-box p { margin: 0; font-size: 13.5px; color: #2b3844; }
+  .formula {
+    background: #eef4f9;
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin: 7px 0;
+    font-family: "Menlo", "Consolas", monospace;
+    font-size: 12.5px;
+    color: #0b2d48;
+    overflow-x: auto;
+  }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 760px) { .sim-grid { grid-template-columns: 1fr; } }
+  .slider-row { margin-bottom: 11px; }
+  .slider-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent2); }
+  .verdict-box {
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    background: #f9fbfd;
+  }
+  .verdict-box.ok { border-left: 5px solid var(--ok); background: #f1faf4; }
+  .verdict-box.bad { border-left: 5px solid var(--danger); background: #fdf3f2; }
+  .verdict-box.open { border-left: 5px solid #d68910; background: #fef9ef; }
+  .verdict-title { font-weight: 700; font-size: 14.5px; margin-bottom: 4px; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .preset-bar button {
+    border: 1px solid var(--accent2);
+    background: #fff;
+    color: var(--accent);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .preset-bar button:hover { background: var(--accent2); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #0f3d5e; color: #fff; text-align: left; padding: 7px 8px; }
+  td { border-bottom: 1px solid var(--border); padding: 6.5px 8px; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  img.fig { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin: 6px 0 4px; }
+  .cap { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  footer { text-align: center; padding: 18px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="badge">OpenRSI Physics Commons · PC-90037 (Issue #727) · 全球首发方案</div>
+    <h1>Floquet 拓扑缠绕数的精确时空采样阈值与时间依赖脉冲反例</h1>
+    <p>作者：李文韬（Independent researcher · @21iridescent） · 零依赖独立验证 + RK4 与三维格点缠绕数交叉校验</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid-kpi">
+    <div class="kpi">
+      <div class="lbl">零半径精确相图（δ → 0<sup>+</sup>, L ≥ Ω）</div>
+      <div class="val">100% 闭合</div>
+      <div class="sub">含边界精确充要条件（定理 4）</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">一般时空可辨识区域扩展</div>
+      <div class="val">+24.8%</div>
+      <div class="sub">4,800 网格净增 514 点；γ=π 时 δ 翻倍</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">全新空间 Lipschitz 平凡界</div>
+      <div class="val">LT &lt; 2γ/π</div>
+      <div class="sub">对任意大 Ω、Δ、δ、ε 强制 W = 0</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">脉冲反例噪声阈值下降</div>
+      <div class="val">最高 −100%</div>
+      <div class="sub">ΩD = π 时 ε = 0 即可藏匿拓扑跳变</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>一、通俗解读：这个问题在问什么？</h2>
+    <p>
+      在二维周期驱动量子系统（Floquet 系统）中，系统的拓扑性质不是由某一个瞬间的哈密顿量决定的，而是由整个周期 [0, T] 内演化算符 <i>U</i>(<i>k</i>, <i>t</i>) 在“二维动量环面 × 一维时间圆”上的<strong>三维缠绕数 <i>W</i></strong> 决定的。
+    </p>
+    <p>
+      假设实验只能在有限个动量点（覆盖半径 δ）和有限个时刻（时间步长上限 Δ）测量 <i>U</i>(<i>k</i>, <i>t</i>)，且每次测量带有算符范数误差 ε。PC-90037 问：<strong>在什么参数区域内，任何有限采样网和时刻表都能唯一锁定缠绕数 <i>W</i>？在什么区域内，存在两个缠绕数不同（如 <i>W</i><sub>1</sub> = 0 与 <i>W</i><sub>2</sub> = 1）的合法驱动，却能在所有采样点上给出完全一致的含噪观测记录？</strong>
+    </p>
+    <p>
+      此前出题人只求出了“静态平带”特例的精确阈值，对一般<strong>随时间变化的驱动</strong>只给出非常宽松的充分界，既没有空间 Lipschitz 平凡界，也没有超出静态平带的时间依赖反例。本工作从<strong>正反两个方向同时大幅突破</strong>，并在 δ → 0<sup>+</sup>（<i>L</i> ≥ Ω）极限下彻底给出含边界的精确解。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>二、四大核心定理总览</h2>
+    <div class="thm-grid">
+      <div class="thm-box">
+        <h3>定理 1 · 普适空间 Lipschitz 平凡界（全新）</h3>
+        <div class="formula">ΩT &lt; π + γ  或  LT &lt; 2γ / π  ⇒  W ≡ 0</div>
+        <p>利用沿 <i>k</i><sub>1</sub> 的前向+后向传播子同伦，首次证明只要空间变化率 <i>LT</i> &lt; 2γ/π，无论驱动能量 Ω 多大、采样多稀疏、噪声多强，任何合法时间依赖驱动的缠绕数必为零。</p>
+      </div>
+      <div class="thm-box">
+        <h3>定理 2 · 前向–后向紧致时空可辨识界（LP 对偶认证）</h3>
+        <div class="formula">E<sub>T</sub> &lt; 2γ  且  min(C<sub>1</sub>, C<sub>2</sub>, C<sub>3</sub>) &lt; π  ⇒  W<sub>1</sub> = W<sub>2</sub></div>
+        <p>引入后向传播子 <i>R</i>(<i>k</i>,<i>t</i>) = <i>U</i>(<i>k</i>,<i>t</i>)<i>U</i>(<i>k</i>,<i>T</i>)<sup>−1</sup> 并重排三角不等式次序，消除多余交叉项；在 γ = π 时将空间误差项从 2<i>LT</i>δ 减半至 <i>LT</i>δ，可恢复动量半径 δ 提升 2 倍。</p>
+      </div>
+      <div class="thm-box">
+        <h3>定理 3 · 两类全新时间依赖脉冲反例族</h3>
+        <div class="formula">ε ≥ cos(min(π, ω<sub>max</sub>D)/2) · cos(min(ℓδ, π/2))</div>
+        <p>构造 4 段脉冲驱动（族 2，适用全部 γ ∈ (0, π]）与集中平带驱动（族 3，适用 γ &gt; π/2 且 <i>L</i> &lt; Ω），把拓扑翻转集中藏进两个采样时刻之间的空白窗口 [<i>t</i><sub><i>a</i></sub>, <i>t</i><sub><i>b</i></sub>]，在 Ω<i>D</i> = π 时即使零噪声（ε = 0）也能隐藏 <i>W</i> = 0 vs 1！</p>
+      </div>
+      <div class="thm-box">
+        <h3>定理 4 · 零半径精确相图完全解（δ → 0<sup>+</sup>, L ≥ Ω）</h3>
+        <div class="formula">可辨识 ⇔ ΩT &lt; π+γ 或 (β &lt; 2γ 且 β + ΩD &lt; π)</div>
+        <p>当 <i>L</i> ≥ Ω 时，定理 2（充分性）与定理 3（反例族 1+2）在 δ → 0<sup>+</sup> 极限下完全重合至边界等号，且补集中的显式反例对每一个正 δ &gt; 0 都严格成立。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>三、交互式六参数相图实验室（实时对比出题人 vs 本文定理）</h2>
+    <p style="font-size:13.5px; color:var(--muted); margin-top:0;">拖动滑块或点击下方关键见证预设（<i>T</i> = 1），实时查看出题人旧界、本文定理 1–2（含精确对偶 LP）以及本文时间依赖脉冲反例族 2–3 的判定对比：</p>
+    <div class="preset-bar">
+      <button type="button" onclick="applyPreset(7,6,0.01,0.5,0,Math.PI)">I1: γ=π 空间翻倍区</button>
+      <button type="button" onclick="applyPreset(6,4,0.15,0.35,0.05,0.75*Math.PI)">I2: γ=3π/4 前后向耦合</button>
+      <button type="button" onclick="applyPreset(25,1.9,0.8,1.5,0.9,Math.PI)">I3: 高 Ω 空间平凡界</button>
+      <button type="button" onclick="applyPreset(5,5,Math.PI/5,0.001,0,Math.PI/3)">C2: 零噪声时间盲区</button>
+      <button type="button" onclick="applyPreset(6,6,0.4,0.1,0.361,0.75*Math.PI)">C3: 脉冲反例 (−59.5% ε)</button>
+      <button type="button" onclick="applyPreset(6,4,0.4,0.2,0.694,0.75*Math.PI)">C4: 亚 Ω 集中平带族 3</button>
+    </div>
+    <div class="sim-grid">
+      <div>
+        <div class="slider-row">
+          <label><span>驱动速度上限 ΩT</span><span id="v_om">6.00</span></label>
+          <input id="s_om" type="range" min="1" max="30" step="0.1" value="6.0">
+        </div>
+        <div class="slider-row">
+          <label><span>空间 Lipschitz 常数 LT</span><span id="v_L">6.00</span></label>
+          <input id="s_L" type="range" min="0.2" max="20" step="0.1" value="6.0">
+        </div>
+        <div class="slider-row">
+          <label><span>时间采样间隔 D/T</span><span id="v_D">0.40</span></label>
+          <input id="s_D" type="range" min="0.01" max="1.0" step="0.01" value="0.40">
+        </div>
+        <div class="slider-row">
+          <label><span>动量网覆盖半径 δ</span><span id="v_d">0.10</span></label>
+          <input id="s_d" type="range" min="0.001" max="1.5" step="0.005" value="0.10">
+        </div>
+        <div class="slider-row">
+          <label><span>快照噪声上限 ε</span><span id="v_e">0.361</span></label>
+          <input id="s_e" type="range" min="0" max="1" step="0.001" value="0.361">
+        </div>
+        <div class="slider-row">
+          <label><span>终点能隙 γ (rad)</span><span id="v_g">2.356 (0.75π)</span></label>
+          <input id="s_g" type="range" min="0.2" max="3.14159" step="0.01" value="2.356">
+        </div>
+      </div>
+      <div>
+        <div id="box_prop" class="verdict-box"></div>
+        <div id="box_ours" class="verdict-box"></div>
+        <div id="box_ce" class="verdict-box"></div>
+        <div style="font-size:12.5px; color:var(--muted); margin-top:6px;" id="detail_line"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>四、关键相图与数值交叉验证</h2>
+    <img class="fig" src="figures/fig1_phase_diagrams.png" alt="Phase diagrams">
+    <div class="cap">图 1：(a) 零半径极限（δ → 0<sup>+</sup>, L ≥ Ω）精确相图，定理 4 彻底闭合边界；(b) 有限 δ 截面，定理 2 大幅扩张可辨识区域，脉冲反例族 2 大幅压缩静态平带留下的模糊空白。</div>
+    <img class="fig" src="figures/fig2_lipschitz_and_spatial.png" alt="Spatial Lipschitz and zero-noise limit">
+    <div class="cap">图 2：(a) 全新普适空间 Lipschitz 平凡界 LT &lt; 2γ/π；(b) 零噪声连续时间极限（ε = 0, Δ → 0<sup>+</sup>）下可恢复动量尺度对比，γ = π 时比出题人翻倍。</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>验证项</th>
+          <th>工具 / 方法</th>
+          <th>关键实测指标</th>
+          <th>结论</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>零依赖独立证明校验</td><td><code>python3 -I verify_proof.py</code></td><td>5/5 辨识见证 + 4,800 网格 (+24.8%) + 6/6 反例 + 60 边界切片</td><td><strong>PASS (18 s)</strong></td></tr>
+        <tr><td>独立 RK4 ODE 积分对比</td><td><code>crosscheck_winding.py</code></td><td>max ‖<i>U</i><sub>RK4</sub> − <i>U</i><sub>exact</sub>‖<sub>op</sub> = 2.435 × 10<sup>−11</sup></td><td><strong>PASS</strong></td></tr>
+        <tr><td>三维缠绕数 &amp; 球面三角形度</td><td>van Oosterom–Strackee + 3D 格点</td><td>deg = (0.000000000000, −1.000000000000), W<sub>3D</sub> = (0.00, 1.00)</td><td><strong>PASS</strong></td></tr>
+        <tr><td>有限动量覆盖网实测审计</td><td>32,400 点实测距离</td><td>C4 (|<i>G</i>|=2,031) 0.200000 ≤ 0.2；C6 (|<i>G</i>|=535) 0.400000 ≤ 0.4</td><td><strong>PASS</strong></td></tr>
+        <tr><td>对抗负向控制测试</td><td>6 类刻意违规输入（超速/超 Lip/破隙等）</td><td>6 / 6 全部精准拦截拒绝</td><td><strong>PASS (6/6)</strong></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    PC-90037 · 李文韬 (Independent researcher) · 所有代码与数据严格对应公开固定版本 SHA-256 校验清单
+  </footer>
+</div>
+
+<script>
+(function() {
+  const PI = Math.PI;
+  function getVal(id) { return parseFloat(document.getElementById(id).value); }
+
+  function evalFamily2(Om, L, D, d, g) {
+    if (Om < PI + g - 1e-12) return null;
+    const Trot = 1.0 - g / Om;
+    if (Trot <= 0 || Om * Trot < PI - 1e-12) return null;
+    const ellMax = L * Trot / PI;
+    if (ellMax < 1.0 - 1e-12) return null;
+    let best = 1.0;
+    const steps = 120;
+    const cap = Math.min(ellMax, 40.0);
+    for (let i = 0; i <= steps; i++) {
+      const ell = 1.0 + (cap - 1.0) * (i / steps);
+      const w = Math.min(Om, L / ell);
+      const e = Math.cos(0.5 * Math.min(PI, w * D)) * Math.cos(Math.min(ell * d, 0.5 * PI));
+      if (e < best) best = e;
+    }
+    const special = [L / Om, d > 0 ? (0.5 * PI / d) : 1.0];
+    for (const ell of special) {
+      if (ell >= 1.0 && ell <= ellMax) {
+        const w = Math.min(Om, L / ell);
+        const e = Math.cos(0.5 * Math.min(PI, w * D)) * Math.cos(Math.min(ell * d, 0.5 * PI));
+        if (e < best) best = e;
+      }
+    }
+    return best;
+  }
+
+  function evalFamily3(Om, L, D, d, g) {
+    if (Om < PI + g - 1e-12 || g <= 0.5 * PI) return null;
+    const ellMax = L / g;
+    if (ellMax < 1.0 - 1e-12) return null;
+    let best = 1.0;
+    const cap = Math.min(ellMax, 40.0);
+    for (let i = 0; i <= 120; i++) {
+      const ell = 1.0 + (cap - 1.0) * (i / 120);
+      const w = Math.min(Om, L / ell);
+      const s = Math.max(Math.sin(g), Math.cos(0.5 * Math.min(PI, w * D)));
+      const e = s * Math.cos(Math.min(ell * d, 0.5 * PI));
+      if (e < best) best = e;
+    }
+    return best;
+  }
+
+  function evalStatic(Om, L, D, d, g) {
+    if (Om < PI + g - 1e-12) return null;
+    const ell = L / g;
+    if (ell < 1.0 - 1e-12) return null;
+    const s = (g <= 0.5 * PI) ? Math.sin(g) : Math.max(Math.sin(g), Math.cos(0.5 * g * D));
+    return s * Math.cos(Math.min(ell * d, 0.5 * PI));
+  }
+
+  function update() {
+    const Om = getVal("s_om");
+    const L = getVal("s_L");
+    const D = getVal("s_D");
+    const d = getVal("s_d");
+    const eps = getVal("s_e");
+    const g = getVal("s_g");
+
+    document.getElementById("v_om").textContent = Om.toFixed(2);
+    document.getElementById("v_L").textContent = L.toFixed(2);
+    document.getElementById("v_D").textContent = D.toFixed(2);
+    document.getElementById("v_d").textContent = d.toFixed(3);
+    document.getElementById("v_e").textContent = eps.toFixed(3);
+    document.getElementById("v_g").textContent = g.toFixed(3) + " (" + (g / PI).toFixed(2) + "π)";
+
+    const beta = 2.0 * Math.asin(Math.min(1.0, Math.max(0.0, eps)));
+    const Aprop = beta + 2.0 * L * d;
+    const propOk = (Om < PI + g) || (Aprop < 2.0 * g && Aprop + Om * D < PI);
+
+    const Eq = Math.min(beta, 2.0 * (PI - g));
+    const ET = Math.min(beta + 2.0 * L * d, 2.0 * (PI - g));
+    const c1 = Om + 0.5 * ET;
+    const c2 = (L * d < Om)
+      ? (beta + 2.0 * L * d + (2.0 * Math.pow(Om - L * d, 2) / (2.0 * Om - L * d)) * D)
+      : (beta + 2.0 * L * d);
+    const c3 = beta + L * d + 0.5 * (Eq + ET) + Math.max(0.0, Om - L * d) * D;
+    const mUb = Math.min(c1, c2, c3);
+
+    let ourOk = false;
+    let ourWhy = "";
+    if (Om < PI + g) { ourOk = true; ourWhy = "能量–时间平凡界 ΩT < π + γ"; }
+    else if (L < 2.0 * g / PI) { ourOk = true; ourWhy = "定理 1 空间 Lipschitz 平凡界 LT < 2γ/π（强制 W=0）"; }
+    else if (ET < 2.0 * g && mUb < PI) { ourOk = true; ourWhy = "定理 2 前向–后向时空界 min(C1,C2,C3) = " + mUb.toFixed(4) + " < π"; }
+
+    const eStat = evalStatic(Om, L, D, d, g);
+    const eF2 = evalFamily2(Om, L, D, d, g);
+    const eF3 = evalFamily3(Om, L, D, d, g);
+    let eBest = null;
+    let bestFam = "";
+    if (eStat !== null && (eBest === null || eStat < eBest)) { eBest = eStat; bestFam = "静态平带 (族 1)"; }
+    if (eF3 !== null && (eBest === null || eF3 < eBest)) { eBest = eF3; bestFam = "集中平带 (本文族 3)"; }
+    if (eF2 !== null && (eBest === null || eF2 < eBest)) { eBest = eF2; bestFam = "四段脉冲 (本文族 2)"; }
+    const ceHit = (eBest !== null) && (eps >= eBest - 1e-9);
+
+    const bp = document.getElementById("box_prop");
+    bp.className = "verdict-box " + (propOk ? "ok" : "open");
+    bp.innerHTML = "<div class='verdict-title'>出题人旧界：" + (propOk ? "✓ 可辨识" : "✗ 无法判定") + "</div>"
+      + "<div style='font-size:12.5px'>A + ΩD = " + (Aprop + Om * D).toFixed(4) + "（需 &lt; 3.1416），A = " + Aprop.toFixed(4) + "（需 &lt; " + (2*g).toFixed(4) + "）</div>";
+
+    const bo = document.getElementById("box_ours");
+    bo.className = "verdict-box " + (ourOk ? "ok" : "open");
+    bo.innerHTML = "<div class='verdict-title'>本文定理 1–2：" + (ourOk ? "✓ 严格可辨识" : "— 位于定理 1–2 边界之外") + "</div>"
+      + "<div style='font-size:12.5px'>" + (ourOk ? ourWhy : ("min(C1,C2,C3) = " + mUb.toFixed(4) + "，ET = " + ET.toFixed(4) + " vs 2γ = " + (2*g).toFixed(4))) + "</div>";
+
+    const bc = document.getElementById("box_ce");
+    bc.className = "verdict-box " + (ceHit ? "bad" : "open");
+    if (ceHit) {
+      bc.innerHTML = "<div class='verdict-title'>本文定理 3 显式反例：✗ 确认不可辨识（W<sub>1</sub>=0, W<sub>2</sub>=1）</div>"
+        + "<div style='font-size:12.5px'>最优构造：" + bestFam + "，最低反例噪声 ε<sub>min</sub> = " + eBest.toFixed(4) + " ≤ ε = " + eps.toFixed(4)
+        + (eStat !== null ? ("（静态平带需 ε ≥ " + eStat.toFixed(4) + "）") : "（静态平带不可用）") + "</div>";
+    } else {
+      bc.innerHTML = "<div class='verdict-title'>本文定理 3 反例族：未命中反例</div>"
+        + "<div style='font-size:12.5px'>" + (eBest !== null ? ("当前最低显式反例噪声 ε<sub>min</sub> = " + eBest.toFixed(4) + "（" + bestFam + "）") : "当前参数位于平凡界或反例门槛下方") + "</div>";
+    }
+
+    document.getElementById("detail_line").textContent =
+      "当前数值细节：β = " + beta.toFixed(4) + " rad | C1 = " + c1.toFixed(3) + " | C2 = " + c2.toFixed(3) + " | C3 = " + c3.toFixed(3);
+  }
+
+  window.applyPreset = function(om, L, D, d, e, g) {
+    document.getElementById("s_om").value = om;
+    document.getElementById("s_L").value = L;
+    document.getElementById("s_D").value = D;
+    document.getElementById("s_d").value = d;
+    document.getElementById("s_e").value = e;
+    document.getElementById("s_g").value = g;
+    update();
+  };
+
+  ["s_om", "s_L", "s_D", "s_d", "s_e", "s_g"].forEach(function(id) {
+    document.getElementById(id).addEventListener("input", update);
+  });
+  update();
+})();
+</script>
+</body>
+</html>

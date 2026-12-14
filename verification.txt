@@ -1,0 +1,52 @@
+==============================================================================
+PC-90037 STANDALONE ZERO-DEPENDENCY VERIFIER (python3 -I)
+==============================================================================
+
+[1] Theorem 1 & Theorem 2 — Identification Witnesses (where Proposer FAILS):
+  PASS I1_gamma_pi_2x_spatial  : proposer=FAIL | ours=IDENTIFIED (Thm2_closed_form, M_FB_dual=3.040000, margin=+0.10159)
+  PASS I2_gamma_3pi4_coupled   : proposer=FAIL | ours=IDENTIFIED (Thm2_closed_form, M_FB_dual=3.025461, margin=+0.11613)
+  PASS I3_spatial_triv_high_Om : proposer=FAIL | ours=IDENTIFIED (Thm1_spatial_lipschitz, M_FB_dual=100.000000, margin=+0.10000)
+  PASS I4_spatial_triv_half_pi : proposer=FAIL | ours=IDENTIFIED (Thm1_spatial_lipschitz, M_FB_dual=51.570796, margin=+0.01000)
+  PASS I5_reordered_triangle   : proposer=FAIL | ours=IDENTIFIED (Thm2_closed_form, M_FB_dual=3.040000, margin=+0.10159)
+
+[2] Strict Containment & Region-Expansion Audit (4,800 parameter grid points):
+  PASS 4800 grid points: proposer=2071 | our_closed_form=2585 | our_full_LP=2585 (+514 newly certified, +24.8% expansion, 0 containment violations!)
+
+[3] Theorem 3 — Explicit Time-Dependent Counterexample Witnesses:
+  PASS C1_sharp_time_noise_small_gamma: ||H||=4.0000<=4.0000, Lip=4.0000<=4.0000, gap=0.7854>=0.7854, err=0.500000<=0.500000 (W1=0,W2=1)
+  PASS C2_zero_noise_time_blind       : ||H||=5.0000<=5.0000, Lip=5.0000<=5.0000, gap=1.0472>=1.0472, err=0.000000<=0.000000 (W1=0,W2=1)
+  PASS C3_finite_delta_pulsed_3pi4    : ||H||=6.0000<=6.0000, Lip=6.0000<=6.0000, gap=2.3562>=2.3562, err=0.360547<=0.360547 (W1=0,W2=1)
+  PASS C4_sub_Omega_L_family3         : ||H||=6.0000<=6.0000, Lip=4.0000<=4.0000, gap=2.3562>=2.3562, err=0.693012<=0.693012 (W1=0,W2=1)
+  PASS C5_exact_corner_OmT_and_OmD    : ||H||=4.7124<=4.7124, Lip=4.7124<=4.7124, gap=1.5708>=1.5708, err=0.000000<=0.000000 (W1=0,W2=1)
+  PASS C6_finite_delta_mom_blind      : ||H||=10.0000<=10.0000, Lip=20.0000<=20.0000, gap=1.5708>=1.5708, err=0.000000<=0.000000 (W1=0,W2=1)
+
+[4] Theorem 4 — Exact Boundary Convergence as delta -> 0+ (L >= Omega):
+  PASS Theorem 4 verified across all 60 boundary slices (max gap at delta=1e-7: 4.996e-15)
+
+[5] Adversarial Negative Controls (6/6 must be cleanly rejected):
+  PASS NC1 (speed violation ||H|| > Omega): REJECTED as expected
+  PASS NC2 (Lipschitz violation Lip(H) > L): REJECTED as expected
+  PASS NC3 (endpoint gap violation < gamma): REJECTED as expected
+  PASS NC4 (schedule gap violation > Delta): REJECTED as expected
+  PASS NC5 (common-record noise violation > eps): REJECTED as expected
+  PASS NC6 (identification claim on C3 counterexample): REJECTED as expected (M_FB=3.9713 >= pi)
+
+ALL PC-90037 CHECKS PASSED (zero external dependencies, 6/6 negative controls rejected).
+==============================================================================
+PC-90037 INDEPENDENT RK4 ODE + 3D WINDING + COVERING-NET CROSS-CHECK
+==============================================================================
+
+[1] Direct RK4 ODE Integration vs Closed-Form Propagator:
+  PASS max ||U_RK4 - U_exact||_op across all 6 benchmarks = 2.435e-11
+
+[2] Exact Spherical-Triangle Degree & Direct 3D Rudner Winding W[V]:
+  PASS C1_sharp_time_noise_small_gamma: deg(n1)=-0.000000000000, deg(n2)=-1.000000000000 | W_3D(V1)=+0.0018, W_3D(V2)=+0.9898
+  PASS C3_finite_delta_pulsed_3pi4    : deg(n1)=-0.000000000000, deg(n2)=-1.000000000000 | W_3D(V1)=+0.0018, W_3D(V2)=+0.9876
+  PASS C4_sub_Omega_L_family3         : deg(n1)=-0.000000000000, deg(n2)=-1.000000000000 | W_3D(V1)=+0.0018, W_3D(V2)=+1.0222
+  PASS C6_finite_delta_mom_blind      : deg(n1)=+0.000000000000, deg(n2)=-1.000000000000 | W_3D(V1)=+0.0019, W_3D(V2)=+0.9884
+
+[3] Direct Covering-Radius Audit on Explicit Finite Nets G:
+  PASS C4_sub_Omega_L_family3         : |G|=2031, max_k dist(k, G) = 0.200000 <= delta=0.200000
+  PASS C6_finite_delta_mom_blind      : |G|= 535, max_k dist(k, G) = 0.400000 <= delta=0.400000
+
+ALL INDEPENDENT CROSS-CHECKS PASSED!
